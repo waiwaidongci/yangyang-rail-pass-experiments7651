@@ -19,3 +19,61 @@ Content-Type: application/json
     "east-district"
   ]
 }
+
+###
+
+POST {{base}}/v1/actions/record_purchase_view
+Content-Type: application/json
+Idempotency-Key: view-north-1
+
+{
+  "journey": "north-pass",
+  "view_event": "view-north-1",
+  "rider_hash": "abababababababababababababababababababababababababababababababab",
+  "market": "north-district",
+  "route_plan": "express-purchase",
+  "seen_at": 100
+}
+
+###
+
+POST {{base}}/v1/actions/record_conversion_order
+Content-Type: application/json
+
+{
+  "journey": "north-pass",
+  "order_ref": "order-1",
+  "rider_hash": "abababababababababababababababababababababababababababababababab",
+  "paid_at": 300
+}
+
+###
+
+POST {{base}}/v1/actions/request_attribution_adjustment
+Content-Type: application/json
+
+{
+  "journey": "north-pass",
+  "order_ref": "order-1"
+}
+
+###
+
+POST {{base}}/v1/actions/confirm_attribution_adjustment
+Content-Type: application/json
+
+{
+  "journey": "north-pass",
+  "order_ref": "order-1",
+  "party": "north-district"
+}
+
+###
+
+POST {{base}}/v1/actions/conversion_summary
+Content-Type: application/json
+
+{
+  "journey": "north-pass"
+}
+

@@ -1,0 +1,101 @@
+[
+  {
+    "action": "create_journey",
+    "data": {
+      "journey": "north-pass",
+      "default_plan": "standard",
+      "markets": ["north-district", "east-district"]
+    },
+    "expect": {"journey": "north-pass"}
+  },
+  {
+    "action": "configure_seed",
+    "data": {
+      "journey": "north-pass",
+      "allocation_seed": "commute-demo-seed-77"
+    },
+    "expect": {"configured": true}
+  },
+  {
+    "action": "record_purchase_view",
+    "data": {
+      "journey": "north-pass",
+      "view_event": "view-north",
+      "rider_hash": "abababababababababababababababababababababababababababababababab",
+      "market": "north-district",
+      "route_plan": "express-purchase",
+      "seen_at": 100
+    },
+    "expect": {"view_event": "view-north", "replayed": false}
+  },
+  {
+    "action": "record_purchase_view",
+    "data": {
+      "journey": "north-pass",
+      "view_event": "view-east",
+      "rider_hash": "abababababababababababababababababababababababababababababababab",
+      "market": "east-district",
+      "route_plan": "standard",
+      "seen_at": 200
+    },
+    "expect": {"view_event": "view-east"}
+  },
+  {
+    "action": "record_conversion_order",
+    "data": {
+      "journey": "north-pass",
+      "order_ref": "order-1",
+      "rider_hash": "abababababababababababababababababababababababababababababababab",
+      "paid_at": 300
+    },
+    "expect": {
+      "order_ref": "order-1",
+      "booked_market": "east-district",
+      "booked_route": "standard",
+      "booked_view_event": "view-east",
+      "replayed": false
+    }
+  },
+  {
+    "action": "record_purchase_view",
+    "data": {
+      "journey": "north-pass",
+      "view_event": "view-late",
+      "rider_hash": "abababababababababababababababababababababababababababababababab",
+      "market": "north-district",
+      "route_plan": "express-purchase",
+      "seen_at": 250
+    },
+    "expect": {"view_event": "view-late"}
+  },
+  {
+    "action": "request_attribution_adjustment",
+    "data": {"journey": "north-pass", "order_ref": "order-1"},
+    "expect": {
+      "order_ref": "order-1",
+      "old_market": "east-district",
+      "new_market": "north-district",
+      "status": "pending"
+    }
+  },
+  {
+    "action": "confirm_attribution_adjustment",
+    "data": {"journey": "north-pass", "order_ref": "order-1", "party": "east-district"},
+    "expect": {"status": "pending", "confirmed_old": true, "confirmed_new": false}
+  },
+  {
+    "action": "confirm_attribution_adjustment",
+    "data": {"journey": "north-pass", "order_ref": "order-1", "party": "north-district"},
+    "expect": {"status": "effective", "confirmed_old": true, "confirmed_new": true}
+  },
+  {
+    "action": "conversion_summary",
+    "data": {"journey": "north-pass"},
+    "expect": {"total_net_conversions": 1}
+  },
+  {
+    "action": "verify_conversion_chain",
+    "data": {"journey": "north-pass", "order_ref": "order-1"},
+    "expect": {"valid": true, "checked": 3, "break_entry_id": null}
+  }
+]

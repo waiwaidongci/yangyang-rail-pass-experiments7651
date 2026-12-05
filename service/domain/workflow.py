@@ -1,9 +1,9 @@
 """Orchestrate actions that combine configuration, health, routing and evidence."""
-from . import assignment, audit, health, registry
+from . import assignment, audit, conversion, health, registry
 
 
 def configure(db):
-    for module in (registry, assignment, health, audit):
+    for module in (registry, assignment, health, audit, conversion):
         module.configure(db)
 
 
@@ -140,4 +140,21 @@ ACTIONS = {
     "compare_route_phases": audit.compare_phases,
     "routing_summary": route_summary,
     "export_routes": audit.export,
+    "record_purchase_view": conversion.record_view,
+    "record_conversion_order": conversion.record_order,
+    "request_attribution_adjustment": conversion.request_adjustment,
+    "confirm_attribution_adjustment": conversion.confirm_adjustment,
+    "read_conversion_order": conversion.read_order,
+    "conversion_summary": conversion.conversion_summary,
+    "verify_conversion_chain": conversion.verify_conversion_chain,
 }
+
+# Writes and confirmations are safe to replay through the Idempotency-Key receipt
+# store; reads always re-check current state and therefore stay volatile.
+READ_ACTIONS = {
+    "breaker_state", "breaker_overview", "read_journey", "experiment_change",
+    "audit_event", "route_trace", "verify_audit", "compare_route_phases",
+    "routing_summary", "export_routes", "read_conversion_order",
+    "conversion_summary", "verify_conversion_chain",
+}
+REPLAY_ACTIONS = {name for name in ACTIONS if name not in READ_ACTIONS}

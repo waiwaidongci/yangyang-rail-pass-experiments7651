@@ -71,3 +71,10 @@ class OperatorScenario(unittest.TestCase):
         import json
         parsed = json.loads(completed.stdout)
         self.assertEqual(parsed, {"events": app.recent_actions(1)})
+
+    def test_conversion_demo_attributes_and_settles_an_adjustment(self):
+        app = Application(self.path, configure, ACTIONS)
+        results = play(app, load_steps("fixtures/conversion_demo.json"))
+        self.assertEqual(results["passed"], 11)
+        self.assertTrue(all(step.action in ACTIONS for step in
+                            load_steps("fixtures/conversion_demo.json")))
